@@ -1,0 +1,29 @@
+import FreeCAD as A, FreeCADGui as G,tempfile,shutil
+from pathlib import Path
+D=Path(__file__).resolve().parent
+d=A.ActiveDocument
+assert d.FileName==str(D/'P74_Aligned.FCStd')
+V=A.Vector;R=A.Rotation;P=A.Placement
+records=[]
+with tempfile.TemporaryDirectory() as tmp:
+ ref=A.openDocument(shutil.copy(str(D/'P74_Turret.FCStd'),tmp))
+ try:
+  obs=[o for o in ref.Objects if hasattr(o,'PartID')]
+  assert len(obs)==len([o for o in d.Objects if o.TypeId=='Part::Feature'])==231
+  assert all(d.getObject(o.Name).Shape.isValid() and len(d.getObject(o.Name).Shape.Solids)==1 and abs(d.getObject(o.Name).Shape.Volume-o.Shape.Volume)<.001 for o in obs)
+  for y,t in [(-70.34784542,18.34689755)]+[(i,j) for i in range(-90,91,15) for j in range(-25,101,5)]+[(0,0)]:
+   yaw=P(V(),R(V(0,0,1),y));pitch=P(V(),R(V(1,0,0),t),V(0,0,146.5))
+   d.YawStage.Placement=yaw;d.PitchStage.Placement=yaw*pitch
+   assert d.Assembly.solve()==0
+   d.Motion.touch();d.recompute()
+   assert abs(d.Motion.Pan.Value-y)<1e-5 and abs(d.Motion.Tilt.Value-t)<1e-5
+   ref.Motion.Pan=y;ref.Motion.Tilt=t;ref.recompute()
+   for o in obs:
+    b=d.getObject(o.Name)
+    expected=yaw*o.Placement if o.PartID=='Yaw_keeper' else o.Placement
+    assert 'Invalid' not in b.State and b.getGlobalPlacement().isSame(expected,1e-5),(y,t,o.Name,b.getGlobalPlacement(),expected)
+   records.append(f'{y},{t},231')
+ finally:
+  A.closeDocument(ref.Name);A.setActiveDocument(d.Name)
+(D/'reports/aligned.csv').write_text('pan,tilt,verified_parts\n'+'\n'.join(records))
+print('Verified',len(records),'poses')

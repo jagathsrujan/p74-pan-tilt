@@ -1,0 +1,46 @@
+import FreeCAD as A, FreeCADGui as G, math, tempfile, shutil
+from pathlib import Path
+D=Path(__file__).resolve().parent
+orig=A.ActiveDocument
+V=A.Vector;P=A.Placement;R=A.Rotation
+out=[]
+with tempfile.TemporaryDirectory() as tmp:
+ d=A.openDocument(shutil.copy(str(D/'P74_Aligned.FCStd'),tmp))
+ try:
+  def pose(y,t):
+   q=P(V(),R(V(0,0,1),y))
+   d.YawStage.Placement=q
+   d.PitchStage.Placement=q*P(V(),R(V(1,0,0),t),V(0,0,146.5))
+   assert d.Assembly.solve()==0
+   d.Motion.touch();d.recompute()
+  pose(0,0)
+  home={o.Label:o.getGlobalPlacement() for o in d.Objects if o.TypeId=='Part::Feature'}
+  for i in range(121):
+   y=-90+1.5*i;t=-25+125*i/120
+   pose(y,t)
+   for k,theta in [('Pitch',t),('Yaw',y)]:
+    ispit=k=='Pitch';axis=V(1,0,0) if ispit else V(0,0,1)
+    start=V(0,1,0);perp=axis.cross(start)
+    back=d.YawStage.Placement.inverse() if ispit else P()
+    def delta(n):
+     name=k+'_'+n
+     return back*d.getObject('Item_'+name).getGlobalPlacement()*home[name].inverse()
+    def check(n,deg):
+     vec=delta(n).Rotation.multVec(start)
+     actual=math.degrees(math.atan2(vec.dot(perp),vec.dot(start)))
+     assert abs(math.remainder(actual-deg,360))<1e-5,(n,theta,actual,deg)
+     return actual+360*round((deg-actual)/360)
+    for n in ['Sun18','Shaft','Rear_shaft','Magnet']:motor=check(n,4*theta)
+    for n in ['Ring54','Motor_adapter','NEMA17_Body']:check(n,0)
+    for n in ['Carrier','Flange']:carrier=check(n,theta)
+    for j in '123':
+     planet=check('Planet_'+j,-2*theta)
+     check('Dowel_'+j,theta)
+     u=math.radians(120*(int(j)-1));x=19.8*math.cos(u);b=19.8*math.sin(u)
+     c=V(-49.1,b,146.5-x) if ispit else V(x,b,-17.1)
+     assert (delta('Planet_'+j).multVec(c)-delta('Dowel_'+j).multVec(c)).Length<1e-5
+    out.append(f'{k},{motor:.6f},{carrier:.6f},{planet:.6f}')
+ finally:
+  A.closeDocument(d.Name);A.setActiveDocument(orig.Name)
+(D/'reports/ratio.csv').write_text('axis,input_deg,carrier_deg,planet_absolute_deg\n'+'\n'.join(out))
+print(len(out),'axis positions verified')

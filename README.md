@@ -8,7 +8,15 @@ The lower square frame stays put. Everything above the gap between the two plate
 
 [Open the turret model](FreeCAD-R5/P74_Turret.FCStd) · [Get the standalone actuator](FreeCAD-R5/P74_Master.FCStd) · [Read the workshop guide](FreeCAD-R5/BUILD.md)
 
-## Try the two motions
+## Drag the arm and watch the gears
+
+Download **Code → Download ZIP** and extract the repository. In FreeCAD, use **Macro → Macros** to run [DriveAligned.FCMacro](FreeCAD-R5/DriveAligned.FCMacro). Keep it beside [P74_Aligned.FCStd](FreeCAD-R5/P74_Aligned.FCStd). The macro opens the interactive assembly and synchronizes the gear rotation. Run it again after restarting FreeCAD.
+
+Double-click **Assembly** to activate dragging. Move the table or the arm, or use the motor sliders. Choose **Both drives • cutaway** to see the gears move with the structure. For every 10° of output travel, the input shaft turns 40° and each planet spins −20° relative to its housing.
+
+[Motion guide](FreeCAD-R5/ALIGNED.md) · [340 pose checks](FreeCAD-R5/reports/aligned.csv) · [242 shaft and gear measurements](FreeCAD-R5/reports/ratio.csv)
+
+## Set exact angles in the original turret model
 
 Download the repository with **Code → Download ZIP**, extract it and open `FreeCAD-R5/P74_Turret.FCStd` in FreeCAD. Select **00 • Pan and tilt** in the tree and edit **Pose** in the Data tab.
 

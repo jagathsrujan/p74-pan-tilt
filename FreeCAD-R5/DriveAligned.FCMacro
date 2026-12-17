@@ -1,0 +1,80 @@
+"""Open the saved assembly and drive its joints from either motor."""
+import FreeCAD as A,FreeCADGui as G
+from PySide import QtCore as C, QtGui as Q
+from pathlib import Path
+G.activateWorkbench('AssemblyWorkbench')
+path=str(Path(__file__).resolve().parent/'P74_Aligned.FCStd')
+d=next((doc for doc in A.listDocuments().values() if doc.FileName==path),None) or A.openDocument(path)
+A.setActiveDocument(d.Name)
+win=G.getMainWindow()
+old=win.findChild(Q.QDockWidget,'P74Controls')
+if old:
+ for timer in old.findChildren(C.QTimer):timer.stop()
+ win.removeDockWidget(old);old.deleteLater()
+dock=Q.QDockWidget('P74  |  Motor drive',win);dock.setObjectName('P74Controls')
+box=Q.QWidget();lay=Q.QVBoxLayout(box);dock.setWidget(box)
+bars=[];labels=[]
+def refresh():
+ if A.ActiveDocument!=d:return
+ d.Motion.touch()
+ d.recompute()
+def sync():
+ if d.Name!=A.ActiveDocument.Name:return
+ for bar,lab,key in zip(bars,labels,['Pan','Tilt']):
+  val=getattr(d.Motion,key).Value
+  bar.blockSignals(True);bar.setValue(round(4*val));bar.blockSignals(False)
+  lab.setText('%s output %.2f°\nShaft %.1f°   •   Planet %.1f°'%(key,val,4*val,-2*val))
+def drive(y,t):
+ if A.ActiveDocument!=d:return
+ V=A.Vector;R=A.Rotation;P=A.Placement
+ yaw=P(V(),R(V(0,0,1),y));pitch=P(V(),R(V(1,0,0),t),V(0,0,146.5))
+ d.YawStage.Placement=yaw;d.PitchStage.Placement=yaw*pitch
+ d.recompute()
+ if d.Assembly.solve()!=0:raise RuntimeError('Joint solve failed')
+ refresh();sync()
+def update(i,value):
+ if A.ActiveDocument!=d:return
+ refresh()
+ angles=[d.Motion.Pan.Value,d.Motion.Tilt.Value];angles[i]=value/4
+ drive(*angles)
+for i,(lo,hi) in enumerate([(-360,360),(-100,400)]):
+ lab=Q.QLabel();lay.addWidget(lab);labels.append(lab)
+ bar=Q.QSlider(C.Qt.Horizontal);bar.setRange(lo,hi);bar.setSingleStep(1);bars.append(bar);lay.addWidget(bar)
+ bar.valueChanged.connect(lambda value,i=i:update(i,value))
+def show(key):
+ if A.ActiveDocument!=d:return
+ for o in d.Objects:
+  if o.TypeId!='Part::Feature':continue
+  n=o.Label
+  part=n.partition('_')[2]
+  if key=='Both':
+   train=n.startswith(('Pitch_','Yaw_')) and part.startswith(('Ring54','Sun18','Planet_','Dowel','686ZZ','Shaft','Rear_shaft','Magnet','NEMA17_Body','Carrier','Flange'))
+   o.Visibility=train or n in ['Turntable','Tube','Root','Tip','Payload_reference','Pivot_ear','Frame']
+   if o.Visibility:
+    ghost=part in ['NEMA17_Body','Carrier','Ring54'] or n in ['Turntable','Frame','Pivot_ear','Root']
+    o.ViewObject.Transparency=85 if ghost else 0
+    o.ViewObject.DisplayMode='Shaded' if ghost else 'Flat Lines'
+   continue
+  o.ViewObject.Transparency=45 if n=='Payload_reference' else 0
+  o.ViewObject.DisplayMode='Flat Lines'
+  o.Visibility=not key or o.Label.startswith(tuple(key+'_'+k for k in ['Ring54','Sun18','Planet_','686ZZ','Dowel','Shaft']))
+ v=G.activeDocument().activeView()
+ if key=='Both':return
+ if key=='Yaw':v.viewTop()
+ elif key=='Pitch':v.setCameraOrientation(d.YawStage.Placement.Rotation.multiply(A.Rotation(A.Vector(0,1,0),A.Vector(0,0,1),A.Vector(1,0,0),'ZYX')))
+ else:v.viewAxonometric()
+ v.fitAll()
+for label,fn in [('Zero both shafts',lambda:drive(0,0)),('Both drives • cutaway',lambda:show('Both')),('Inspect yaw gears',lambda:show('Yaw')),('Inspect pitch gears',lambda:show('Pitch')),('Full turret',lambda:show('')),('Read joint positions',sync)]:
+ b=Q.QPushButton(label);b.clicked.connect(lambda checked=False,fn=fn:fn());lay.addWidget(b)
+lay.addStretch();win.addDockWidget(C.Qt.RightDockWidgetArea,dock);dock.show();sync()
+
+last=None
+def follow():
+ global last
+ if A.listDocuments().get('P74_Aligned')!=d and d not in A.listDocuments().values():
+  timer.stop();dock.hide();return
+ if A.ActiveDocument!=d:return
+ key=tuple(d.YawStage.Placement.toMatrix().A)+tuple(d.PitchStage.Placement.toMatrix().A)
+ if last!=key:
+  refresh();sync();last=key
+timer=C.QTimer(dock);timer.timeout.connect(follow);timer.start(25);follow()
