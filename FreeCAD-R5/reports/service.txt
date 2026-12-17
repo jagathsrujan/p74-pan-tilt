@@ -1,0 +1,14 @@
+Table straight top corridor d5.8 to Z118, cartridge bottom d6 to Z-117
+Withdrawal of modules through ear/deck to 45 mm, sampled both axes
+-39 tip-floor -68.773 tube-table 0.0 common 145.32519
+-38 tip-floor -61.754 tube-table 0.0 common 14.61189
+-37.8 tip-floor -60.338 tube-table 0.0 common 3.46268
+-37.7 tip-floor -59.629 tube-table 0.0 common 0.77242
+-37.6 tip-floor -58.918 tube-table 0.0228 common 0.0
+-37.5 tip-floor -58.207 tube-table 0.239 common 0.0
+-37 tip-floor -54.634 tube-table 1.3191 common 0.0
+-30 tip-floor -2.124 tube-table 16.3131 common 0.0
+-29.8 tip-floor -0.56 tube-table 16.7368 common 0.0
+-29.7 tip-floor 0.223 tube-table 16.9485 common 0.0
+-29.6 tip-floor 1.008 tube-table 17.1602 common 0.0
+-25 tip-floor 37.937 tube-table 26.7958 common 0.0

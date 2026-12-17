@@ -1,0 +1,80 @@
+load fill 0 0.55 arm kg, COMx mm, horizontal Nm, peak Nm, peak deg, Ip, Iy 0.29502 2.19106 0.55694 0.55694 0.0 0.0216 0.02677
+rotating kg (inc carrier), moments x/y, resultant, N couple, axial N, idler/drive N 1.2823 0.5568 0.4186 0.6966 26.7924 12.5792 1.8327 1.0615
+demand, input @75%, with 1.5 margin, yaw inertia input 0.5785 0.1928 0.2893 0.0089
+load fill 0 1 arm kg, COMx mm, horizontal Nm, peak Nm, peak deg, Ip, Iy 0.34785 1.86073 0.61221 0.61221 0.0 0.02418 0.03099
+rotating kg (inc carrier), moments x/y, resultant, N couple, axial N, idler/drive N 1.7311 0.6121 0.4876 0.7826 30.0992 16.9819 2.1415 1.271
+demand, input @75%, with 1.5 margin, yaw inertia input 0.6364 0.2121 0.3182 0.0103
+load fill 0.05 0.55 arm kg, COMx mm, horizontal Nm, peak Nm, peak deg, Ip, Iy 0.34502 1.87354 0.80219 0.8024 -1.31353 0.03419 0.03929
+rotating kg (inc carrier), moments x/y, resultant, N couple, axial N, idler/drive N 1.3323 0.802 0.4186 0.9047 34.7965 13.0697 2.1248 1.2599
+demand, input @75%, with 1.5 margin, yaw inertia input 0.8366 0.2789 0.4183 0.0131
+load fill 0.05 1 arm kg, COMx mm, horizontal Nm, peak Nm, peak deg, Ip, Iy 0.39785 1.62688 0.85746 0.85766 -1.22889 0.03677 0.04351
+rotating kg (inc carrier), moments x/y, resultant, N couple, axial N, idler/drive N 1.7811 0.8573 0.4876 0.9863 37.9349 17.4724 2.4336 1.4694
+demand, input @75%, with 1.5 margin, yaw inertia input 0.8944 0.2981 0.4472 0.0145
+load fill 0.1 0.55 arm kg, COMx mm, horizontal Nm, peak Nm, peak deg, Ip, Iy 0.39502 1.6364 1.04744 1.04808 -2.01148 0.04678 0.05181
+rotating kg (inc carrier), moments x/y, resultant, N couple, axial N, idler/drive N 1.3823 1.0473 0.4186 1.1278 43.3787 13.5602 2.4169 1.4583
+demand, input @75%, with 1.5 margin, yaw inertia input 1.0949 0.365 0.5474 0.0173
+load fill 0.1 1 arm kg, COMx mm, horizontal Nm, peak Nm, peak deg, Ip, Iy 0.44785 1.44525 1.10271 1.10333 -1.91073 0.04936 0.05603
+rotating kg (inc carrier), moments x/y, resultant, N couple, axial N, idler/drive N 1.8311 1.1026 0.4876 1.2056 46.3692 17.9629 2.7257 1.6677
+demand, input @75%, with 1.5 margin, yaw inertia input 1.1527 0.3842 0.5763 0.0187
+load fill 0.25 0.55 arm kg, COMx mm, horizontal Nm, peak Nm, peak deg, Ip, Iy 0.54502 1.18603 1.78319 1.78556 -2.95244 0.08455 0.08937
+rotating kg (inc carrier), moments x/y, resultant, N couple, axial N, idler/drive N 1.5323 1.783 0.4186 1.8315 70.4426 15.0317 3.2932 2.0535
+demand, input @75%, with 1.5 margin, yaw inertia input 1.8701 0.6234 0.9351 0.0298
+load fill 0.25 1 arm kg, COMx mm, horizontal Nm, peak Nm, peak deg, Ip, Iy 0.59785 1.08264 1.83846 1.84076 -2.86382 0.08713 0.09359
+rotating kg (inc carrier), moments x/y, resultant, N couple, axial N, idler/drive N 1.9811 1.8383 0.4876 1.9019 73.1501 19.4344 3.602 2.2629
+demand, input @75%, with 1.5 margin, yaw inertia input 1.9279 0.6426 0.9639 0.0312
+load fill 0.5 0.55 arm kg, COMx mm, horizontal Nm, peak Nm, peak deg, Ip, Iy 0.79502 0.81308 3.00944 3.01505 -3.49758 0.1475 0.15197
+rotating kg (inc carrier), moments x/y, resultant, N couple, axial N, idler/drive N 1.7823 3.0093 0.4186 3.0383 116.8558 17.4842 4.7538 3.0454
+demand, input @75%, with 1.5 margin, yaw inertia input 3.1626 1.0542 1.5813 0.0507
+M3x40_root0 2.78 g 0.00031 Nm
+M3x40_root1 2.78 g 0.0 Nm
+M3x40_root2 2.78 g -0.00031 Nm
+M3x40_root3 2.78 g -0.0 Nm
+Pivot_spindle 24.17 g -0.0 Nm
+M5_captive 1.12 g 0.0 Nm
+Pivot_washer 4.25 g -0.0 Nm
+M5x40_pivot 8.39 g -0.0 Nm
+Tube 149.38 g 0.40299 Nm
+Tip 22.53 g 0.11052 Nm
+Payload_reference 500.0 g 2.4525 Nm
+M4x35_tube0 4.66 g 0.00165 Nm
+Sleeve0 1.1 g 0.00039 Nm
+Washer00 0.31 g 0.00011 Nm
+Washer01 0.31 g 0.00011 Nm
+Locknut0 1.53 g 0.00054 Nm
+Shim00 0.05 g 2e-05 Nm
+Shim01 0.05 g 2e-05 Nm
+M4x35_tube1 4.66 g 0.00293 Nm
+Sleeve1 1.1 g 0.00069 Nm
+Washer10 0.31 g 0.00019 Nm
+Washer11 0.31 g 0.00019 Nm
+Locknut1 1.53 g 0.00096 Nm
+Shim10 0.05 g 3e-05 Nm
+Shim11 0.05 g 3e-05 Nm
+M4x35_tube2 4.66 g 0.02222 Nm
+Sleeve2 1.1 g 0.00524 Nm
+Washer20 0.31 g 0.00147 Nm
+Washer21 0.31 g 0.00147 Nm
+Locknut2 1.53 g 0.00729 Nm
+Shim20 0.05 g 0.00024 Nm
+Shim21 0.05 g 0.00024 Nm
+M4x35_tube3 4.66 g 0.0235 Nm
+Sleeve3 1.1 g 0.00555 Nm
+Washer30 0.31 g 0.00155 Nm
+Washer31 0.31 g 0.00155 Nm
+Locknut3 1.53 g 0.00771 Nm
+Shim30 0.05 g 0.00025 Nm
+Shim31 0.05 g 0.00025 Nm
+Root 94.87 g 0.01231 Nm
+load fill 0.5 1 arm kg, COMx mm, horizontal Nm, peak Nm, peak deg, Ip, Iy 0.84785 0.76341 3.06471 3.07023 -3.43465 0.15008 0.15619
+rotating kg (inc carrier), moments x/y, resultant, N couple, axial N, idler/drive N 2.2311 3.0646 0.4876 3.1031 119.3512 21.8869 5.0625 3.2549
+demand, input @75%, with 1.5 margin, yaw inertia input 3.2203 1.0734 1.6102 0.0521
+Solid PLA kg 2.3688209990585314
+tube I, root stress, point tip deflection, uniform deflection 6373.25 5.0528506299814655 0.511223029680782 0.05207503679611966
+load factor, pin N, stress, defl, socket projected stress, tooth Lewis MPa 1 54.21393986116057 11.760212136769201 0.00013824782711890904 1.8440115599034206 11.00120532896927
+load factor, pin N, stress, defl, socket projected stress, tooth Lewis MPa 3 162.64181958348172 35.28063641030761 0.0004147434813567271 5.532034679710262 33.00361598690781
+theoretical contact ratios 1.529765630830678 1.968513630093047
+centered flat lash per side 7.46 0.25929088842523057
+centered flat lash per side 7.47 0.7461957237737694
+centered flat lash per side 2.5 2.362947017675874
+DD edge N/flat, approx compression MPa half face at 2/3 lever 519.4045206053125 14.51896955362559
+shaft torsion round max proxy MPa, gear centered reversal deg, flange shear per screw 4.955590502209252 0.7523688218889598 70.00669625549865

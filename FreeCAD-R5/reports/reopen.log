@@ -1,0 +1,6 @@
+valid single solids 38 231
+Identical transformed vertices on both stations
+Profile vertices [324, 864, 324, 324, 324]
+P74_Master STEP 38 True
+P74_Turret STEP 231 True
+solids,broad,pairs,contacts,clashes 231 749 26565 310 0

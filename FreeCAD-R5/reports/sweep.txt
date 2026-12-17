@@ -1,0 +1,49 @@
+Cable boxes static clear. Moving tails x <= -98, base tails below -66
+Pitch_Flange extraction radial margin 0.9999999999999792
+Yaw_Flange extraction radial margin 5.599999999999998
+4+4 driver probes dia 4.8 clear in staged assembly
+Independent {'side planes': (0.8, (97, 'M4x35_tube3')), 'floor': (37.937104, (-25, 'Tip')), 'table': (26.79582, (-25, 'Tube')), 'low arm radial reserve': (35.709494, (-25, 'Tube'))}
+-90 26
+-85 52
+-80 78
+-75 104
+-70 130
+-65 156
+-60 182
+-55 208
+-50 234
+-45 260
+-40 286
+-35 312
+-30 338
+-25 364
+-20 390
+-15 416
+-10 442
+-5 468
+0 494
+5 520
+10 546
+15 572
+20 598
+25 624
+30 650
+35 676
+40 702
+45 728
+50 754
+55 780
+60 806
+65 832
+70 858
+75 884
+80 910
+85 936
+90 962
+combined positions 962
+tube -25 gap table 26.795820137415923 overlap 0.0 floor 41.5623347157663
+tube -30 gap table 16.313121216000624 overlap 0.0 floor 1.3397459621556322
+tube -35 gap table 5.630163553834599 overlap 0.0 floor -36.819149527189126
+tube -38 gap table 1.4210854715202004e-14 overlap 14.611894583917008 floor -58.60238208203782
+tube -39 gap table 0.0 overlap 145.32519003572693 floor -65.66466491573436
+tube -40 gap table 1.4210854715202004e-14 overlap 310.4668587997906 floor -72.62393951662295

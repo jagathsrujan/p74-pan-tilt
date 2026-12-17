@@ -1,0 +1,5 @@
+radial offset 0 min mm,relative sun deg,planet [(0.12297325547858502, 5.1, 3), (0.11880980317790883, 5.9, 3)] collisions [0, 0]
+radial offset -0.1 min mm,relative sun deg,planet [(0.08863421129728857, 0.3, 1), (0.15253698691519876, 7.9, 3)] collisions [0, 0]
+radial offset 0.1 min mm,relative sun deg,planet [(0.15803411778440077, 16.6, 2), (0.08136708449930682, 1.7, 3)] collisions [0, 0]
+radial offset -0.2 min mm,relative sun deg,planet [(0.05651683172805139, 7.7, 3), (0.18501721561681359, 19.5, 3)] collisions [0, 0]
+radial offset 0.2 min mm,relative sun deg,planet [(0.19388852978590526, 18.3, 2), (0.04164346095045772, 0.5, 3)] collisions [0, 0]

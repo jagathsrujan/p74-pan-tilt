@@ -1,0 +1,23 @@
+Mesh,One bench,Full assembly,Orientation and notes
+00_Fit,1,0,Flat. Separate loose plugs if needed
+Bench_ring,1,0,Flat countersinks up. Reusable test fixture
+Ring54,1,2,Axis vertical
+Motor_adapter,1,2,Motor face down. Inspect boss recess roof
+Front_cap,1,2,Outside down
+Carrier,1,2,Disc down. Bridge nut pocket and check pin seats
+Flange,1,2,Output face down. Protect insert mouths
+Planet_1,3,6,One mesh for all three per carrier
+Sun18,1,2,Teeth down hub up
+Holder_PLA,1,2,Rear face down. Inspect clips and add local support
+Foot,0,1,Flat. Keep countersinks clean
+Frame,0,1,Deck down legs up. Check countersink bridges
+Prop_L,0,1,Side flat
+Prop_R,0,1,Side flat
+Pedestal,0,1,Wide flange down
+Lid,0,1,Countersinks up
+Turntable,0,1,Top face down. Journal vertical
+Drive_ear,0,1,Flat cheek down
+Pivot_ear,0,1,Bearing side down. Check seat roof
+Saddle,0,1,Axial end down
+Root,0,1,Drive end down. Support raised tongue and internal square roof
+Tip,0,1,Tube axis vertical. Check sideways holes

@@ -1,0 +1,53 @@
+import FreeCAD as A, FreeCADGui as G, Part
+from pathlib import Path
+root=Path(__file__).resolve().parent
+V=A.Vector
+path=str(root/'FreeCAD-R5/P74_Turret.FCStd')
+src=next((o for o in A.listDocuments().values() if o.FileName==path),None) or A.openDocument(path)
+A.setActiveDocument(src.Name)
+prefs=A.ParamGet("User parameter:BaseApp/Preferences/View")
+old=prefs.GetBool("ShowNaviCube",True)
+present=any(item[1]=="ShowNaviCube" for item in prefs.GetContents())
+prefs.SetBool("ShowNaviCube",False)
+d=A.newDocument('PhotoStudio')
+gold=(1.,.69,.14);blue=(.19,.63,.98);red=(.99,.32,.17);mint=(.13,.78,.65);silver=(.72,.79,.85)
+def tone(n):
+ for prefix,color in [('Sun18',gold),('Ring54',mint),('Planet_',blue),('Carrier',red),('Flange',red),('Dowel',gold),('Pivot_spindle',gold),('6807',blue),('6803',blue),('6802',blue),('Magnet',gold),('Chip',red),('Sleeve',gold),('AS5600',mint),('M4x35',blue),('M3x50',gold),('Inner_distance',red)]:
+  if n.removeprefix('Pitch_').removeprefix('Yaw_').startswith(prefix):return color
+def photo(name,center,eye,h,show=lambda n:True,fog=lambda n:0,cut=lambda n:False):
+ for o in list(d.Objects):d.removeObject(o.Name)
+ for s in src.Objects:
+  if not hasattr(s,'PartID'):continue
+  n=s.PartID
+  if not show(n):continue
+  shape=s.Shape.copy()
+  if cut(n):shape=shape.cut(Part.makeBox(400,200,400,V(-200,-200,-150)))
+  if not shape.Solids:continue
+  o=d.addObject('Part::Feature','Photo');o.Shape=shape
+  v=o.ViewObject;v.ShapeColor=tone(n) or s.ViewObject.ShapeColor;v.LineColor=(.06,.09,.12);v.LineWidth=1.;v.Transparency=fog(n)
+  if fog(n):v.DisplayMode='Shaded'
+ d.recompute()
+ view=G.activeDocument().activeView()
+ view.setCameraType('Orthographic')
+ r=A.Rotation(V(),V(0,0,1) if eye[:2]!=(0,0) else V(0,1,0),V(*eye),'ZYX')
+ view.setCameraOrientation(r)
+ view.fitAll()
+ G.updateGui()
+ p=V(*center)+V(*eye).normalize()*1500
+ axis=r.Axis
+ view.setCamera('#Inventor V2.1 ascii\nOrthographicCamera { position %g %g %g orientation %g %g %g %g nearDistance 1 farDistance 4000 focalDistance 1500 height %g }'%(*p,*axis,r.Angle,h))
+ G.updateGui()
+ view.saveImage(str(root/'images'/(name+'.png')),1680,1120,'Current')
+ print(name,len(d.Objects))
+try:
+ photo('overview',(0,198,37),(1,-.55,.58),520)
+ photo('mesh',(0,0,-17),(0,0,1),88,lambda n:n.startswith(('Yaw_Ring','Yaw_Sun','Yaw_Planet','Yaw_686','Yaw_Dowel','Yaw_Shaft')))
+ photo('carrier',(0,0,-7),(.5,-.85,.82),92,lambda n:n.startswith(('Yaw_Ring','Yaw_Sun','Yaw_Planet','Yaw_686','Yaw_Dowel','Yaw_Carrier','Yaw_Flange','Yaw_M4','Yaw_Bridge','Yaw_6802')),lambda n:65 if n in ('Yaw_Carrier','Yaw_Ring54') else 0)
+ photo('yaw',(0,0,26),(.22,-1,.22),100,lambda n:n.startswith(('Yaw_Flange','Yaw_Carrier','Yaw_M4','Yaw_Bridge','Yaw_keeper','M3x50','6807','Inner_','Outer_','Pedestal','Lid','Turntable')),cut=lambda n:not n.startswith(('M3x50','Yaw_M4')))
+ photo('pitch',(-32,0,118),(.45,-1,.28),176,lambda n:not n.startswith(('Yaw_','Frame','Pedestal','Foot','Prop')),lambda n:75 if n in ('Root','Drive_ear','Pivot_ear','Pitch_Front_cap','Pitch_Ring54','Pitch_Motor_adapter') else 0)
+ photo('arm',(0,42,146.5),(.8,-.38,.8),103,lambda n:n.startswith(('Root','Tube','M4x35_tube','Shim','Sleeve','Washer','Locknut')),lambda n:76 if n in ('Tube','Root') else 0)
+ photo('sensor',(0,0,-80),(.95,-.35,.18),26,lambda n:n.startswith(('Yaw_Rear','Yaw_Magnet','Yaw_Chip','Yaw_AS5600','Yaw_Header')))
+finally:
+ if present:prefs.SetBool("ShowNaviCube",old)
+ else:prefs.RemBool("ShowNaviCube")
+ A.closeDocument(d.Name);A.setActiveDocument(src.Name)

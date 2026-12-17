@@ -1,0 +1,79 @@
+"""Native boolean features. Keep a matching set of params.json when regenerating assembly snapshots."""
+import FreeCAD as A, FreeCADGui as G, Part, MeshPart, json, math,csv
+from pathlib import Path
+D=Path(__file__).resolve().parent
+P=json.loads((D/'params.json').read_text())
+V=A.Vector
+d=A.newDocument('P74_Interfaces')
+v=d.addObject('App::VarSet','Fits')
+for n in ('pinSeat','outputJournal','flatRadius','flatGap','socketDiametral','outputFloatEach','outputInsertOD','pairSpacer','pivotLand'):
+ v.addProperty('App::PropertyLength',n,'Interfaces');setattr(v,n,P[n])
+def setval(o,name,x):
+ if isinstance(x,str):o.setExpression(name,x)
+ else:setattr(o,name,x)
+def cylinder(r,z,h,x=0,y=0):
+ o=d.addObject('Part::Cylinder','Cylinder');o.Placement=A.Placement(V(x,y,z),A.Rotation())
+ setval(o,'Radius',r);setval(o,'Height',h);return o
+def boolean(kind,a,b):
+ o=d.addObject('Part::'+kind,kind);o.Base=a;o.Tool=b;o.Refine=True
+ a.Visibility=False;b.Visibility=False;return o
+def cut(a,b):return boolean('Cut',a,b)
+def union(a,b):return boolean('Fuse',a,b)
+def keyed(r,f,z,h):
+ a=cylinder(r,z,h)
+ b=d.addObject('Part::Box','Flats');b.Width=20;b.Height=h+2;b.Placement=A.Placement(V(0,-10,z-1),A.Rotation())
+ b.setExpression('Placement.Base.x','-('+f+')');b.setExpression('Length','2 * ('+f+')')
+ return boolean('Common',a,b)
+def pattern(n,r,phase=0):
+ for k in range(n):
+  u=math.radians(k*360/n+phase);yield r*math.cos(u),r*math.sin(u)
+a=union(cylinder(27,-13,5),cylinder(8.65,-8,'0.4 mm - Fits.outputFloatEach'))
+a=union(a,cylinder('Fits.outputJournal / 2',-8,12))
+a=union(a,keyed('Fits.outputJournal / 2','Fits.flatRadius',4,7.7))
+for x,y in pattern(3,19.8):a=cut(a,cylinder('Fits.pinSeat / 2',-14,7,x,y))
+a=cut(a,cylinder(2.2,-14,27))
+nut=d.addObject('Part::Prism','NutPocket');nut.Polygon=6;nut.Circumradius=7.25/math.sqrt(3);nut.Height=4.4;nut.Placement=A.Placement(V(0,0,-14),A.Rotation())
+a=cut(a,nut)
+boss=cylinder(8.65,2.52,'1.6 mm - Fits.outputFloatEach')
+boss.setExpression('Placement.Base.z','2.4 mm + Fits.outputFloatEach')
+b=union(cylinder(15,4,8),boss)
+fr='(Fits.outputJournal + Fits.socketDiametral) / 2'
+b=cut(b,cylinder(fr,2,2));b=cut(b,keyed(fr,'Fits.flatRadius + Fits.flatGap',3.99,9.01))
+for x,y in pattern(4,11.5):b=cut(b,cylinder('Fits.outputInsertOD / 2',5.7,7.3,x,y))
+c=cut(union(union(cylinder(6,0,20),cylinder(9.65,20,1)),cylinder('Fits.pivotLand / 2',21,4.94)),cylinder(2.7,-1,28))
+def spacer(r,i):return cut(cylinder(r,0,'Fits.pairSpacer'),cylinder(i,-1,'Fits.pairSpacer + 2 mm'))
+e=cut(cylinder(40,0,8.6),cylinder(16,-1,11))
+for x,y in pattern(6,34.15,30):
+ e=cut(e,cylinder(1.75,-1,11,x,y))
+ cone=d.addObject('Part::Cone','Seat');cone.Radius1=1.75;cone.Radius2=3.5;cone.Height=1.75;cone.Placement=A.Placement(V(x,y,6.85),A.Rotation())
+ e=cut(e,cone)
+final={'Carrier':a,'Flange':b,'Pivot_spindle':c,'Inner_distance':spacer(18.65,17.6),'Outer_distance':spacer(23.35,22.25),'Bench_ring':e}
+d.recompute()
+vol={r['ID']:float(r['mm3']) for r in csv.DictReader(open(D/'reports/parts.csv'))}
+for n,o in final.items():
+ assert o.Shape.isValid() and len(o.Shape.Solids)==1,(n,o.State)
+ print(n,o.Shape.Volume,vol.get(n,0))
+ if n in vol:assert abs(o.Shape.Volume-vol[n])<.001
+ o.Label=n;o.Visibility=True
+ o.ViewObject.ShapeColor=(.84,.4,.12) if n in ['Carrier','Flange'] else (.18,.45,.5)
+for o,xy in zip(final.values(),[(0,0),(55,0),(95,0),(0,64),(55,64),(133,65)]):
+ pl=o.Placement;pl.Base+=V(*xy,0);o.Placement=pl
+d.recompute()
+init=b.Shape.Volume;v.flatGap=P['flatGap']+.04;d.recompute()
+assert b.Shape.Volume<init
+v.flatGap=P['flatGap'];d.recompute()
+assert abs(b.Shape.Volume-init)<.001
+s=e.Shape.copy();s.translate(-s.BoundBox.Center+V(0,0,4.3))
+mesh=MeshPart.meshFromShape(Shape=s,LinearDeflection=.025,AngularDeflection=.08,Relative=False)
+assert mesh.isSolid()
+mesh.write(str(D/'STL/Bench_ring.stl'))
+s.exportStep(str(D/'Bench_ring.step'))
+path=str(D/'P74_Interfaces.FCStd')
+G.activeDocument().activeView().viewAxonometric();G.activeDocument().activeView().fitAll()
+d.saveAs(path);A.closeDocument(d.Name)
+d=A.openDocument(path);d.recompute()
+for n in final:
+ o=d.getObjectsByLabel(n)[0];assert o.Visibility and o.Shape.isValid() and len(o.Shape.Solids)==1
+print('Native parametric interfaces reopened')
+A.closeDocument(d.Name)
+A.setActiveDocument('P74_Turret')

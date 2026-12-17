@@ -1,0 +1,76 @@
+"""Run in FreeCAD GUI after headless build. No external plugin needed for motion."""
+from pathlib import Path
+import FreeCAD as A,FreeCADGui as G, json, math
+D=Path(__file__).resolve().parent
+P=json.loads((D/'params.json').read_text())
+H=48+(P['pairSpacer']-19)+P['outerFloat']+3+P['tableAir']+P['plateThickness']+83.5
+def tr(x,y,z):return f'placement(vector({x};{y};{z});rotation(vector(0;0;1);0 deg))'
+def turn(tilt,angle,c=(0,0,0)):
+ axis='1;0;0' if tilt else '0;0;1'
+ rot=f'placement(vector(0;0;0);rotation(vector({axis});{angle}))'
+ return tr(*c)+' * '+rot+' * '+tr(*[-v for v in c]) if any(c) else rot
+def expr(o,master):
+ group=o.PartID.split('_')[0]
+ n=o.PartID if master else o.PartID[len(group)+1:]
+ yaw=turn(False,'Motion.Pan')
+ pitch=turn(True,'Motion.Tilt',(0,0,H))
+ if not master and group not in ('Yaw','Pitch'):
+  return {'arm':yaw+' * '+pitch,'table':yaw,'base':''}[o.KinematicSet]
+ tilt=group=='Pitch'
+ a='Motion.Tilt' if tilt else 'Motion.Pan'
+ seq=[yaw] if tilt else []
+ center=(0,0,H) if tilt else (0,0,0)
+ if n.startswith(('Sun18','Shaft','Rear_shaft','Magnet')):seq.append(turn(tilt,a+' * 4',center))
+ if n.startswith(('Dowel','686ZZ','Carrier','Flange','M4','Bridge','M3_bush','Planet')):
+  seq.append(turn(tilt,a,center))
+  if n.startswith('Planet'):
+   u=(int(n[-1])-1)*math.pi*2/3
+   x,y=round(19.8*math.cos(u),9),round(19.8*math.sin(u),9)
+   seq.append(turn(tilt,a+' * -3',(0,y,H-x) if tilt else (x,y,0)))
+ return ' * '.join(seq)
+def style(o):
+ n=o.PartID
+ c={'PLA':(0.13,0.24,0.28),'Steel':(.69,.74,.78),'Motor':(.18,.2,.23),'Pad':(.25,.27,.3),'Brass':(.84,.57,.22),'Electronic':(.12,.49,.35),'Al':(.74,.79,.82),'Payload':(.89,.53,.18),'Shim':(.93,.67,.29)}[o.MaterialSpec]
+ if any(i in n for i in ('Carrier','Flange','Planet','Sun18','Tip','Root','Yaw_keeper')) and o.MaterialSpec=='PLA':c=(.86,.39,.12)
+ if n in ['Saddle','Drive_ear','Pivot_ear','Prop_L','Prop_R','Pedestal','Turntable'] or 'Front_cap' in n:c=(.1,.43,.46)
+ o.ViewObject.ShapeColor=c;o.ViewObject.LineColor=(.09,.12,.14);o.ViewObject.LineWidth=1.0
+ if 'Payload' in n:o.ViewObject.Transparency=45
+ o.ViewObject.DisplayMode='Flat Lines'
+def finish(master):
+ name='P74_Master' if master else 'P74_Turret'
+ path=str(D/(name+'.FCStd'))
+ assert not any(d.FileName==path for d in A.listDocuments().values()),'Close saved R5 before rerunning'
+ d=A.openDocument(path)
+ v=d.getObject('Motion') or d.addObject('App::VarSet','Motion')
+ v.Label='00   •   Output angle' if master else '00   •   Pan and tilt'
+ for key in (['Pan'] if master else ['Pan','Tilt']):
+  if key not in v.PropertiesList:v.addProperty('App::PropertyAngle',key,'Pose','Output degrees. Return to 0 for export')
+ objs=[o for o in d.Objects if hasattr(o,'PartID')]
+ for o in objs:
+  style(o)
+  exp=expr(o,master)
+  if exp and 'RestPose' not in o.PropertiesList:
+   o.addProperty('App::PropertyPlacement','RestPose','P74');o.RestPose=o.Placement
+   o.setExpression('Placement',exp+' * RestPose')
+ for yaw,pit in [(13,25),(-90,-25),(90,100),(0,0)]:
+  v.Pan=yaw
+  if not master:v.Tilt=pit
+  d.recompute()
+  errors=[(o.Label,o.State) for o in objs if 'Invalid' in o.State]
+  assert not errors,errors[:2]
+  if not master:
+   y=500*math.cos(math.radians(pit))-37.5*math.sin(math.radians(pit))
+   z=H+500*math.sin(math.radians(pit))+37.5*math.cos(math.radians(pit))
+   pt=A.Vector(-y*math.sin(math.radians(yaw)),y*math.cos(math.radians(yaw)),z)
+   assert (d.Item_Payload_reference.Shape.CenterOfMass-pt).Length<1e-4
+  print(name,yaw,pit,'OK')
+ view=G.activeDocument().activeView();view.viewAxonometric();view.fitAll()
+ G.updateGui();d.save()
+ A.closeDocument(d.Name)
+ d=A.openDocument(path);d.recompute()
+ obs=[o for o in d.Objects if hasattr(o,'PartID')]
+ assert len(obs)==(38 if master else 231) and all(o.Shape.isValid() and len(o.Shape.Solids)==1 and o.Visibility and 'Invalid' not in o.State for o in obs)
+ print('Reopened',d.Name,len(obs),sum(bool(o.ExpressionEngine) for o in obs))
+ view=G.activeDocument().activeView();view.viewAxonometric();view.fitAll();G.updateGui()
+ view.saveImage(str(D/(name+'.png')),1500,1100,'Current')
+for ism in [True,False]:finish(ism)
